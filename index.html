@@ -119,6 +119,36 @@
   .buy:hover{background:var(--wine-dark)}
   .buy.soon{background:var(--gray-2);color:var(--muted)}
 
+  /* Plan tile (opens the popup) */
+  .tile{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px 12px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer;background:#fff;border:1.5px solid var(--navy);border-radius:18px;transition:transform .12s ease, box-shadow .12s ease}
+  .tile:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--navy)}
+  .tile:active{transform:none;box-shadow:none}
+  .tile:focus-visible{outline:3px solid var(--wine);outline-offset:3px}
+  .tile-img{width:76px;height:76px;border-radius:12px;object-fit:cover;object-position:center 40%;flex:none;background:var(--gray-2)}
+  .tile-text{flex:1;min-width:0}
+  .tile-title{display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.1;letter-spacing:-.02em}
+  .tile-more{display:block;margin-top:4px;font-size:14px;font-weight:500;color:var(--wine)}
+  .tile .price{font-size:22px}
+
+  /* Plan popup */
+  .sheet{margin:auto;padding:0;border:1.5px solid var(--navy);border-radius:20px;width:calc(100% - 24px);max-width:520px;max-height:calc(100dvh - 24px);overflow:auto;background:#fff;color:var(--navy);overscroll-behavior:contain}
+  .sheet::backdrop{background:rgba(22,33,58,.6)}
+  .sheet[open]{animation:sheet-in .22s ease-out}
+  @keyframes sheet-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .sheet-top{position:relative}
+  .sheet .product-img{border-radius:0}
+  .sheet-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .sheet-close svg{width:20px;height:20px}
+  .sheet-close:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+  .sheet .product-head{padding:18px 18px 0}
+  .sheet h3{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.05;letter-spacing:-.02em}
+  .sheet .product-body{padding:12px 18px 22px}
+  .sheet .sheet-plain{padding-top:58px}
+  body.sheet-open{overflow:hidden}
+  @media (max-width:600px){
+    .sheet{width:100%;max-width:none;margin:auto 0 0;border-radius:20px 20px 0 0;border-bottom:0;max-height:92dvh}
+  }
+
   /* ---------- Contact ---------- */
   .contact{margin-top:14px;background:var(--wine-soft);border-radius:18px;padding:18px 20px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
   .contact p{font-size:16px;flex:1 1 220px}
@@ -158,7 +188,7 @@
   .menu a:focus-visible,.burger:focus-visible,.tb-plans:focus-visible,.cta:focus-visible,.tb-me:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
 
   @media (max-width:360px){.tb-me span{display:none}}
-  @media (prefers-reduced-motion:reduce){.link,.burger span,.topbar{transition:none}html{scroll-behavior:auto}}
+  @media (prefers-reduced-motion:reduce){.link,.tile,.burger span,.topbar{transition:none}.sheet[open]{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -237,6 +267,8 @@
   </footer>
 </main>
 
+<dialog class="sheet" id="plan-sheet" aria-labelledby="plan-sheet-title"></dialog>
+
 <script>
 /* ===========================================================
    EDIT EVERYTHING HERE: you never need to touch the HTML above.
@@ -289,7 +321,7 @@ const SITE = {
   // comingSoon: true = the whole card shows only the title and "Coming soon". Remove that line to show the full card.
   products: [
     {
-      title: "Ironman Plan: 24 Weeks",
+      title: "Ironman 70.3 Plan: 24 Weeks",
       photo: "photos/bike.jpg",
       price: "$29",
       why: "This is how I structure my own triathlon training, week by week, so you can follow along.",
@@ -402,27 +434,53 @@ $("src").innerHTML = strava
   ? `<a href="${esc(strava.url)}" target="_blank" rel="noopener">${esc(SITE.source)}</a>`
   : esc(SITE.source);
 
-$("products").innerHTML = SITE.products.map(p => p.comingSoon ? `
+$("products").innerHTML = SITE.products.map((p, i) => p.comingSoon ? `
   <article class="product later">
     <div class="product-head">
       <h3>${esc(p.title)}</h3>
       <span class="later-note">Coming soon</span>
     </div>
   </article>` : `
-  <article class="product">
-    ${p.photo ? `<img class="product-img" src="${esc(p.photo)}" alt="" loading="lazy">` : ""}
-    <div class="product-head">
-      <h3>${esc(p.title)}</h3>
+  <button type="button" class="tile" data-plan="${i}" aria-haspopup="dialog">
+    ${p.photo ? `<img class="tile-img" src="${esc(p.photo)}" alt="" loading="lazy">` : ""}
+    <span class="tile-text">
+      <span class="tile-title">${esc(p.title)}</span>
+      <span class="tile-more">See what's inside</span>
+    </span>
+    <span class="price">${esc(p.price)}</span>
+  </button>`).join("");
+
+const CLOSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const sheet = $("plan-sheet");
+function openPlan(i) {
+  const p = SITE.products[i];
+  sheet.innerHTML = `
+    <div class="sheet-top">
+      ${p.photo ? `<img class="product-img" src="${esc(p.photo)}" alt="">` : ""}
+      <button type="button" class="sheet-close" aria-label="Close">${CLOSE_ICON}</button>
+    </div>
+    <div class="product-head ${p.photo ? "" : "sheet-plain"}">
+      <h3 id="plan-sheet-title">${esc(p.title)}</h3>
       <span class="price">${esc(p.price)}</span>
     </div>
     <div class="product-body">
       <div class="why"><div class="why-k">Why I made it</div><p>${esc(p.why)}</p></div>
-      <ul class="inside">${p.inside.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+      <ul class="inside">${p.inside.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       ${p.buyUrl
         ? `<a class="buy" href="${esc(p.buyUrl)}" target="_blank" rel="noopener">Get the PDF</a>`
         : `<span class="buy soon">Coming soon</span>`}
-    </div>
-  </article>`).join("");
+    </div>`;
+  sheet.querySelector(".sheet-close").addEventListener("click", () => sheet.close());
+  document.body.classList.add("sheet-open");
+  sheet.showModal();
+  sheet.scrollTop = 0;
+}
+sheet.addEventListener("close", () => document.body.classList.remove("sheet-open"));
+sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
+$("products").addEventListener("click", e => {
+  const tile = e.target.closest(".tile");
+  if (tile) openPlan(Number(tile.dataset.plan));
+});
 </script>
 </body>
 </html>
