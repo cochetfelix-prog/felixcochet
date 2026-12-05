@@ -118,6 +118,7 @@
   .buy{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:18px;width:100%;min-height:52px;border-radius:14px;background:var(--wine);color:#fff;font-weight:600;font-size:17px;text-decoration:none}
   .buy:hover{background:var(--wine-dark)}
   .buy.soon{background:var(--gray-2);color:var(--muted)}
+  .buy-note{margin-top:10px;text-align:center;font-size:13.5px;color:var(--muted)}
 
   /* Plan tile (opens the popup) */
   .tile{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px 12px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer;background:#fff;border:1.5px solid var(--navy);border-radius:18px;transition:transform .12s ease, box-shadow .12s ease}
@@ -409,6 +410,9 @@ const SITE = {
   shopIntro: "Each plan teaches you how to build your own training, step by step. In the last pages, you get the exact training I did. It's a PDF, and it lands in your inbox as soon as you buy it.",
 
 
+  // Small line under the "Get the PDF" button.
+  buyNote: "Prices in Canadian dollars. You pay securely on Gumroad.",
+
   // Paste your Gumroad / Lemon Squeezy / Stripe checkout link into buyUrl.
   // Empty buyUrl = "Coming soon" button.
   // comingSoon: true = the whole card shows only the title and "Coming soon". Remove that line to show the full card.
@@ -416,10 +420,10 @@ const SITE = {
     {
       title: "Ironman 70.3 Plan: 24 Weeks",
       photo: "photos/bike.jpg",
-      price: "$29",
+      price: "$29.99",
       why: "This is how I structure my own triathlon training, week by week, so you can follow along.",
       inside: ["24 weeks in four phases: base, build, peak and taper", "Detailed workouts", "Race-day pacing & fueling guide"],
-      buyUrl: "",
+      buyUrl: "https://felixcochet.gumroad.com/l/ifxuyy",
     },
     {
       title: "Marathon Plan: 16 Weeks",
@@ -566,7 +570,7 @@ const POPUPS = {
         <div class="why"><div class="why-k">Why I made it</div><p>${esc(p.why)}</p></div>
         <ul class="inside">${p.inside.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
         ${p.buyUrl
-          ? `<a class="buy" href="${esc(p.buyUrl)}" target="_blank" rel="noopener">Get the PDF</a>`
+          ? `<a class="buy" href="${esc(p.buyUrl)}" target="_blank" rel="noopener">Get the PDF</a><p class="buy-note">${esc(SITE.buyNote)}</p>`
           : `<span class="buy soon">Coming soon</span>`}
       </div>`;
   },
