@@ -70,14 +70,13 @@
   .link.main .link-sub{color:var(--on-dark-muted)}
   .note{position:relative;margin:0 4px 10px;font-family:var(--hand);font-weight:700;font-size:19px;line-height:1.1;color:var(--soft);transform:rotate(-1.5deg);display:inline-block}
 
-  /* ---------- Story ---------- */
-  .story{background:#fff;border:1.5px solid var(--navy);border-radius:18px;padding:20px 20px 22px;overflow:hidden}
-  .story-photo{margin:-20px -20px 18px}
-  .story-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 32%}
-  .story-photo figcaption{font-size:14px;color:var(--muted);padding:8px 20px 0}
-  .story p{font-size:16.5px;color:var(--soft)}
-  .story p + p{margin-top:12px}
-  .story strong{color:var(--navy);font-weight:600}
+  /* ---------- Story (shown in its popup) ---------- */
+  .story-text{margin-top:12px}
+  .story-text p{font-size:16.5px;color:var(--soft)}
+  .story-text p + p{margin-top:12px}
+  .story-text strong{color:var(--navy);font-weight:600}
+  .sheet .story-img{aspect-ratio:4/3;object-position:center 32%}
+  .sheet-cap{font-size:14px;color:var(--muted);padding:8px 18px 0}
   .sig{margin-top:14px;font-family:var(--hand);font-weight:700;font-size:30px;line-height:1;color:var(--navy);transform:rotate(-3deg);display:inline-block}
 
   /* ---------- Numbers ---------- */
@@ -129,13 +128,36 @@
   .tile-title{display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.1;letter-spacing:-.02em}
   .tile-more{display:block;margin-top:4px;font-size:14px;font-weight:500;color:var(--wine)}
   .tile .price{font-size:22px}
+  .tile{position:relative}
+  .tile:hover{z-index:5}
+  .tile.no-img{padding:16px 18px}
+  .tile-p{display:block;font-size:16px;line-height:1.4;color:var(--soft)}
+  .tile-sig{flex:none;font-family:var(--hand);font-weight:700;font-size:32px;line-height:1;color:var(--navy);transform:rotate(-5deg);padding:0 4px}
+  .tile-stat{flex:none;text-align:right}
+  .tile-stat-v{display:block;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;line-height:1}
+  .tile-stat-k{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+
+  /* Small preview when the mouse is on a plan (computers only) */
+  .peek{display:none}
+  @media (hover:hover) and (pointer:fine){
+    .peek{display:block;position:absolute;left:12px;bottom:calc(100% + 12px);width:min(340px,calc(100% - 24px));background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px 13px;box-shadow:0 12px 28px rgba(22,33,58,.3);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .15s ease,transform .15s ease}
+    .peek::after{content:"";position:absolute;left:34px;top:100%;border:8px solid transparent;border-top-color:var(--navy)}
+    .tile:hover .peek{opacity:1;transform:none;transition-delay:.12s}
+    .tile:active .peek{opacity:0;transition-delay:0s}
+  }
+  .peek-k{display:block;font-family:var(--hand);font-weight:700;font-size:20px;line-height:1;color:var(--rose)}
+  .peek-p{display:block;margin-top:5px;font-size:14.5px;line-height:1.4;color:var(--on-dark)}
+  .peek-list{display:block;margin-top:8px}
+  .peek-list span{display:flex;gap:8px;font-size:14px;line-height:1.35;color:#fff}
+  .peek-list span + span{margin-top:3px}
+  .peek-list span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rose);margin-top:6px;flex:none}
+  .peek-cta{display:block;margin-top:9px;font-size:13.5px;font-weight:600;color:var(--rose)}
 
   /* Plan popup */
   .sheet{margin:auto;padding:0;border:1.5px solid var(--navy);border-radius:20px;width:calc(100% - 24px);max-width:520px;max-height:calc(100dvh - 24px);overflow:auto;background:#fff;color:var(--navy);overscroll-behavior:contain}
   .sheet::backdrop{background:rgba(22,33,58,.6)}
   .sheet[open]{animation:sheet-in .22s ease-out}
   @keyframes sheet-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-  .sheet-top{position:relative}
   .sheet .product-img{border-radius:0}
   .sheet-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .sheet-close svg{width:20px;height:20px}
@@ -143,7 +165,9 @@
   .sheet .product-head{padding:18px 18px 0}
   .sheet h3{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.05;letter-spacing:-.02em}
   .sheet .product-body{padding:12px 18px 22px}
-  .sheet .sheet-plain{padding-top:58px}
+  .sheet .sheet-plain{padding:22px 66px 0 18px}
+  .sheet-body{padding:16px 18px 24px}
+  .sheet-body .race{margin-top:10px}
   body.sheet-open{overflow:hidden}
   @media (max-width:600px){
     .sheet{width:100%;max-width:none;margin:auto 0 0;border-radius:20px 20px 0 0;border-bottom:0;max-height:92dvh}
@@ -188,7 +212,7 @@
   .menu a:focus-visible,.burger:focus-visible,.tb-plans:focus-visible,.cta:focus-visible,.tb-me:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
 
   @media (max-width:360px){.tb-me span{display:none}}
-  @media (prefers-reduced-motion:reduce){.link,.tile,.burger span,.topbar{transition:none}.sheet[open]{animation:none}html{scroll-behavior:auto}}
+  @media (prefers-reduced-motion:reduce){.link,.tile,.peek,.burger span,.topbar{transition:none}.sheet[open]{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -237,18 +261,12 @@
 
   <section id="about" aria-labelledby="story-title">
     <h2 class="title" id="story-title">About me</h2>
-    <div class="story">
-      <figure class="story-photo" id="story-photo"></figure>
-      <div id="story"></div>
-      <span class="sig" id="sig"></span>
-    </div>
+    <div id="about-box"></div>
   </section>
 
   <section id="numbers" aria-labelledby="numbers-title">
     <h2 class="title" id="numbers-title">My numbers</h2>
-    <div class="stats" id="stats"></div>
-    <div class="race" id="race"></div>
-    <p class="src" id="src"></p>
+    <div id="numbers-box"></div>
   </section>
 
   <section id="shop" aria-labelledby="shop-title">
@@ -267,7 +285,7 @@
   </footer>
 </main>
 
-<dialog class="sheet" id="plan-sheet" aria-labelledby="plan-sheet-title"></dialog>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <script>
 /* ===========================================================
@@ -294,6 +312,8 @@ const SITE = {
     { name: "Strava",    sub: "All my runs, rides and swims",         url: "https://www.strava.com/athletes/126521588",  icon: "strava" },
   ],
 
+  // The little text in the About me box. Tapping the box shows the full story below.
+  storyShort: "I started running to lose weight. Then I got hooked on endurance.",
   // Your story: 2 to 4 short paragraphs. <strong> works for bold.
   story: [
     "I started running because I wanted to lose weight.",
@@ -303,6 +323,8 @@ const SITE = {
   signature: "Félix",
   storyPhoto: { src: "photos/marathon.jpg", caption: "Montréal marathon, 2026" },
 
+  // The little text in the My numbers box. The box also shows your first time below.
+  numbersShort: "My best times, and the goal I'm chasing right now.",
   // Real numbers, pulled from Strava (Dec 2026). Update when you set a new PR!
   stats: [
     { k: "Marathon best", v: "3:35:03" },
@@ -379,7 +401,6 @@ $("bio").textContent = SITE.bio;
 $("hero-loc").textContent = SITE.location;
 $("photo-cap").textContent = SITE.photoCaption;
 $("links-note").textContent = SITE.linksNote;
-$("sig").textContent = SITE.signature;
 $("shop-intro").textContent = SITE.shopIntro;
 $("contact-text").innerHTML = SITE.contactText;
 $("dm").href = SITE.dmUrl;
@@ -421,18 +442,25 @@ $("links").innerHTML = allLinks.map(l => `
     </span>
   </a>`).join("");
 
-$("story").innerHTML = SITE.story.map(p => `<p>${p}</p>`).join("");
-if (SITE.storyPhoto) { $("story-photo").innerHTML = `<img src="${esc(SITE.storyPhoto.src)}" alt="${esc(SITE.storyPhoto.caption)}" loading="lazy"><figcaption>${esc(SITE.storyPhoto.caption)}</figcaption>`; } else { $("story-photo").remove(); }
+/* About me + My numbers: small boxes that open a popup */
+$("about-box").innerHTML = `
+  <button type="button" class="tile no-img" data-open="about" aria-haspopup="dialog">
+    <span class="tile-text">
+      <span class="tile-p">${esc(SITE.storyShort)}</span>
+      <span class="tile-more">Read my story</span>
+    </span>
+    <span class="tile-sig">${esc(SITE.signature)}</span>
+  </button>`;
 
-$("stats").innerHTML = SITE.stats.map(s =>
-  `<div class="stat"><div class="stat-k">${esc(s.k)}</div><div class="stat-v">${esc(s.v)}</div></div>`).join("");
-if (SITE.race.photo) $("race").classList.add("has-photo");
-$("race").innerHTML = `
-  ${SITE.race.photo ? `<img class="race-img" src="${esc(SITE.race.photo)}" alt="Me running at my 70.3" loading="lazy">` : ""}
-  <div class="race-body"><div class="race-time">${esc(SITE.race.time)}</div><div class="race-k">${esc(SITE.race.k)}</div><div class="race-note">${esc(SITE.race.note)}</div></div>`;
-$("src").innerHTML = strava
-  ? `<a href="${esc(strava.url)}" target="_blank" rel="noopener">${esc(SITE.source)}</a>`
-  : esc(SITE.source);
+const topStat = SITE.stats[0];
+$("numbers-box").innerHTML = `
+  <button type="button" class="tile no-img" data-open="numbers" aria-haspopup="dialog">
+    <span class="tile-text">
+      <span class="tile-p">${esc(SITE.numbersShort)}</span>
+      <span class="tile-more">See all my numbers</span>
+    </span>
+    ${topStat ? `<span class="tile-stat"><span class="tile-stat-v">${esc(topStat.v)}</span><span class="tile-stat-k">${esc(topStat.k)}</span></span>` : ""}
+  </button>`;
 
 $("products").innerHTML = SITE.products.map((p, i) => p.comingSoon ? `
   <article class="product later">
@@ -441,35 +469,71 @@ $("products").innerHTML = SITE.products.map((p, i) => p.comingSoon ? `
       <span class="later-note">Coming soon</span>
     </div>
   </article>` : `
-  <button type="button" class="tile" data-plan="${i}" aria-haspopup="dialog">
+  <button type="button" class="tile" data-open="plan" data-plan="${i}" aria-haspopup="dialog">
     ${p.photo ? `<img class="tile-img" src="${esc(p.photo)}" alt="" loading="lazy">` : ""}
     <span class="tile-text">
       <span class="tile-title">${esc(p.title)}</span>
       <span class="tile-more">See what's inside</span>
     </span>
     <span class="price">${esc(p.price)}</span>
+    <span class="peek" aria-hidden="true">
+      <span class="peek-k">Why I made it</span>
+      <span class="peek-p">${esc(p.why)}</span>
+      <span class="peek-list">${p.inside.map(x => `<span>${esc(x)}</span>`).join("")}</span>
+      <span class="peek-cta">Click to see everything</span>
+    </span>
   </button>`).join("");
 
+/* The popup: one window, filled with whichever box was tapped */
 const CLOSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const sheet = $("plan-sheet");
-function openPlan(i) {
-  const p = SITE.products[i];
-  sheet.innerHTML = `
-    <div class="sheet-top">
+const sheet = $("sheet");
+const POPUPS = {
+  plan(tile) {
+    const p = SITE.products[Number(tile.dataset.plan)];
+    return `
       ${p.photo ? `<img class="product-img" src="${esc(p.photo)}" alt="">` : ""}
-      <button type="button" class="sheet-close" aria-label="Close">${CLOSE_ICON}</button>
-    </div>
-    <div class="product-head ${p.photo ? "" : "sheet-plain"}">
-      <h3 id="plan-sheet-title">${esc(p.title)}</h3>
-      <span class="price">${esc(p.price)}</span>
-    </div>
-    <div class="product-body">
-      <div class="why"><div class="why-k">Why I made it</div><p>${esc(p.why)}</p></div>
-      <ul class="inside">${p.inside.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-      ${p.buyUrl
-        ? `<a class="buy" href="${esc(p.buyUrl)}" target="_blank" rel="noopener">Get the PDF</a>`
-        : `<span class="buy soon">Coming soon</span>`}
-    </div>`;
+      <div class="product-head ${p.photo ? "" : "sheet-plain"}">
+        <h3 id="sheet-title">${esc(p.title)}</h3>
+        <span class="price">${esc(p.price)}</span>
+      </div>
+      <div class="product-body">
+        <div class="why"><div class="why-k">Why I made it</div><p>${esc(p.why)}</p></div>
+        <ul class="inside">${p.inside.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        ${p.buyUrl
+          ? `<a class="buy" href="${esc(p.buyUrl)}" target="_blank" rel="noopener">Get the PDF</a>`
+          : `<span class="buy soon">Coming soon</span>`}
+      </div>`;
+  },
+  about() {
+    const ph = SITE.storyPhoto;
+    return `
+      ${ph ? `<img class="product-img story-img" src="${esc(ph.src)}" alt="${esc(ph.caption)}"><p class="sheet-cap">${esc(ph.caption)}</p>` : ""}
+      <div class="sheet-body">
+        <h3 id="sheet-title">About me</h3>
+        <div class="story-text">${SITE.story.map(p => `<p>${p}</p>`).join("")}</div>
+        <span class="sig">${esc(SITE.signature)}</span>
+      </div>`;
+  },
+  numbers() {
+    const r = SITE.race;
+    return `
+      <div class="sheet-plain"><h3 id="sheet-title">My numbers</h3></div>
+      <div class="sheet-body">
+        <div class="stats">${SITE.stats.map(s =>
+          `<div class="stat"><div class="stat-k">${esc(s.k)}</div><div class="stat-v">${esc(s.v)}</div></div>`).join("")}</div>
+        <div class="race ${r.photo ? "has-photo" : ""}">
+          ${r.photo ? `<img class="race-img" src="${esc(r.photo)}" alt="Me running at my 70.3">` : ""}
+          <div class="race-body"><div class="race-time">${esc(r.time)}</div><div class="race-k">${esc(r.k)}</div><div class="race-note">${esc(r.note)}</div></div>
+        </div>
+        <p class="src">${strava
+          ? `<a href="${esc(strava.url)}" target="_blank" rel="noopener">${esc(SITE.source)}</a>`
+          : esc(SITE.source)}</p>
+      </div>`;
+  },
+};
+function openSheet(tile) {
+  sheet.innerHTML = `<button type="button" class="sheet-close" aria-label="Close">${CLOSE_ICON}</button>` +
+    POPUPS[tile.dataset.open](tile);
   sheet.querySelector(".sheet-close").addEventListener("click", () => sheet.close());
   document.body.classList.add("sheet-open");
   sheet.showModal();
@@ -477,9 +541,9 @@ function openPlan(i) {
 }
 sheet.addEventListener("close", () => document.body.classList.remove("sheet-open"));
 sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
-$("products").addEventListener("click", e => {
-  const tile = e.target.closest(".tile");
-  if (tile) openPlan(Number(tile.dataset.plan));
+document.querySelector("main").addEventListener("click", e => {
+  const tile = e.target.closest(".tile[data-open]");
+  if (tile) openSheet(tile);
 });
 </script>
 </body>
