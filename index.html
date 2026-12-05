@@ -70,13 +70,14 @@
   .link.main .link-sub{color:var(--on-dark-muted)}
   .note{position:relative;margin:0 4px 10px;font-family:var(--hand);font-weight:700;font-size:19px;line-height:1.1;color:var(--soft);transform:rotate(-1.5deg);display:inline-block}
 
-  /* ---------- Story (shown in its popup) ---------- */
-  .story-text{margin-top:12px}
-  .story-text p{font-size:16.5px;color:var(--soft)}
-  .story-text p + p{margin-top:12px}
-  .story-text strong{color:var(--navy);font-weight:600}
-  .sheet .story-img{aspect-ratio:4/3;object-position:center 32%}
-  .sheet-cap{font-size:14px;color:var(--muted);padding:8px 18px 0}
+  /* ---------- Story ---------- */
+  .story{background:#fff;border:1.5px solid var(--navy);border-radius:18px;padding:20px 20px 22px;overflow:hidden}
+  .story-photo{margin:-20px -20px 18px}
+  .story-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 32%}
+  .story-photo figcaption{font-size:14px;color:var(--muted);padding:8px 20px 0}
+  .story p{font-size:16.5px;color:var(--soft)}
+  .story p + p{margin-top:12px}
+  .story strong{color:var(--navy);font-weight:600}
   .sig{margin-top:14px;font-family:var(--hand);font-weight:700;font-size:30px;line-height:1;color:var(--navy);transform:rotate(-3deg);display:inline-block}
 
   /* ---------- Numbers ---------- */
@@ -132,7 +133,6 @@
   .tile:hover{z-index:5}
   .tile.no-img{padding:16px 18px}
   .tile-p{display:block;font-size:16px;line-height:1.4;color:var(--soft)}
-  .tile-sig{flex:none;font-family:var(--hand);font-weight:700;font-size:32px;line-height:1;color:var(--navy);transform:rotate(-5deg);padding:0 4px}
   .tile-stat{flex:none;text-align:right}
   .tile-stat-v{display:block;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;line-height:1}
   .tile-stat-k{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
@@ -212,6 +212,33 @@
   .menu a:focus-visible,.burger:focus-visible,.tb-plans:focus-visible,.cta:focus-visible,.tb-me:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
 
   @media (max-width:360px){.tb-me span{display:none}}
+
+  /* ---------- Computer layout (wide screens only; phones keep the layout above) ---------- */
+  .tb-nav{display:none}
+  @media (min-width:1000px){
+    .topbar-in{max-width:1120px;padding:12px 32px}
+    .tb-nav{display:flex;gap:2px;margin-right:6px}
+    .tb-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:600;font-size:15px}
+    .tb-nav a:hover{background:var(--gray-2)}
+    .tb-nav a:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+    .burger,.menu{display:none}
+
+    .wrap{max-width:1120px;padding:28px 32px 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;align-items:start}
+    .hero{grid-column:1;grid-row:1;align-self:stretch;display:flex;flex-direction:column;padding:30px 32px 32px}
+    .hero-row{margin-top:30px}
+    .photo{width:124px;height:136px}
+    .hello{font-size:30px}
+    h1{font-size:clamp(40px,4.2vw,54px)}
+    .bio{font-size:18px;margin-bottom:26px}
+    .cta{margin-top:auto}
+    #socials{grid-column:2;grid-row:1}
+    #socials .title{margin-top:0}
+    #about{grid-column:1;grid-row:2 / span 2}
+    #numbers{grid-column:2;grid-row:2}
+    #shop{grid-column:2;grid-row:3}
+    footer{grid-column:1 / -1}
+    section{scroll-margin-top:90px}
+  }
   @media (prefers-reduced-motion:reduce){.link,.tile,.peek,.burger span,.topbar{transition:none}.sheet[open]{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -220,6 +247,11 @@
   <div class="topbar-in">
     <a class="tb-me" href="#top"><img id="tb-photo" alt=""><span id="tb-name"></span></a>
     <div class="tb-right">
+      <nav class="tb-nav" aria-label="Main">
+        <a href="#socials">Where I post</a>
+        <a href="#about">About me</a>
+        <a href="#numbers">My numbers</a>
+      </nav>
       <a class="tb-plans" href="#shop">Plans</a>
       <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span><span></span></button>
     </div>
@@ -261,7 +293,11 @@
 
   <section id="about" aria-labelledby="story-title">
     <h2 class="title" id="story-title">About me</h2>
-    <div id="about-box"></div>
+    <div class="story">
+      <figure class="story-photo" id="story-photo"></figure>
+      <div id="story"></div>
+      <span class="sig" id="sig"></span>
+    </div>
   </section>
 
   <section id="numbers" aria-labelledby="numbers-title">
@@ -312,8 +348,6 @@ const SITE = {
     { name: "Strava",    sub: "All my runs, rides and swims",         url: "https://www.strava.com/athletes/126521588",  icon: "strava" },
   ],
 
-  // The little text in the About me box. Tapping the box shows the full story below.
-  storyShort: "I started running to lose weight. Then I got hooked on endurance.",
   // Your story: 2 to 4 short paragraphs. <strong> works for bold.
   story: [
     "I started running because I wanted to lose weight.",
@@ -442,16 +476,11 @@ $("links").innerHTML = allLinks.map(l => `
     </span>
   </a>`).join("");
 
-/* About me + My numbers: small boxes that open a popup */
-$("about-box").innerHTML = `
-  <button type="button" class="tile no-img" data-open="about" aria-haspopup="dialog">
-    <span class="tile-text">
-      <span class="tile-p">${esc(SITE.storyShort)}</span>
-      <span class="tile-more">Read my story</span>
-    </span>
-    <span class="tile-sig">${esc(SITE.signature)}</span>
-  </button>`;
+$("story").innerHTML = SITE.story.map(p => `<p>${p}</p>`).join("");
+$("sig").textContent = SITE.signature;
+if (SITE.storyPhoto) { $("story-photo").innerHTML = `<img src="${esc(SITE.storyPhoto.src)}" alt="${esc(SITE.storyPhoto.caption)}" loading="lazy"><figcaption>${esc(SITE.storyPhoto.caption)}</figcaption>`; } else { $("story-photo").remove(); }
 
+/* My numbers: a small box that opens a popup */
 const topStat = SITE.stats[0];
 $("numbers-box").innerHTML = `
   <button type="button" class="tile no-img" data-open="numbers" aria-haspopup="dialog">
@@ -502,16 +531,6 @@ const POPUPS = {
         ${p.buyUrl
           ? `<a class="buy" href="${esc(p.buyUrl)}" target="_blank" rel="noopener">Get the PDF</a>`
           : `<span class="buy soon">Coming soon</span>`}
-      </div>`;
-  },
-  about() {
-    const ph = SITE.storyPhoto;
-    return `
-      ${ph ? `<img class="product-img story-img" src="${esc(ph.src)}" alt="${esc(ph.caption)}"><p class="sheet-cap">${esc(ph.caption)}</p>` : ""}
-      <div class="sheet-body">
-        <h3 id="sheet-title">About me</h3>
-        <div class="story-text">${SITE.story.map(p => `<p>${p}</p>`).join("")}</div>
-        <span class="sig">${esc(SITE.signature)}</span>
       </div>`;
   },
   numbers() {
