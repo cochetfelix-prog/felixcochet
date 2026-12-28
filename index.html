@@ -98,7 +98,7 @@
 
   /* ---------- Shop ---------- */
   .shop-intro{font-size:16.5px;color:var(--soft);margin:0 4px 16px}
-  .products{display:grid;gap:14px}
+  .products{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
   .product{background:#fff;border:1.5px solid var(--navy);border-radius:18px;overflow:hidden}
   .product-head{padding:18px 18px 0;display:flex;justify-content:space-between;gap:14px;align-items:baseline}
   .price{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.02em;white-space:nowrap}
@@ -118,6 +118,8 @@
   .buy{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:18px;width:100%;min-height:52px;border-radius:14px;background:var(--wine);color:#fff;font-weight:600;font-size:17px;text-decoration:none}
   .buy:hover{background:var(--wine-dark)}
   .buy.soon{background:var(--gray-2);color:var(--muted)}
+  .buy.free{margin-top:14px;background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .buy.free:hover{background:var(--paper)}
   .buy-note{margin-top:10px;text-align:center;font-size:13.5px;color:var(--muted)}
 
   /* Plan tile (opens the popup) */
@@ -175,6 +177,9 @@
   main.wrap{transition:transform .5s cubic-bezier(.32,.72,0,1)}
   body.sheet-open main.wrap,body.sheet-open .topbar{transform:scale(.97)}
   .sheet .product-img{border-radius:0}
+  .sheet .product-img.tall{aspect-ratio:8/7}
+  .photo-note{padding:8px 18px 0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+  .plan-note{margin-top:14px;font-size:13.5px;line-height:1.45;color:var(--muted)}
   .sheet-close{position:absolute;z-index:3;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .sheet-close svg{width:20px;height:20px}
   .sheet-close:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
@@ -233,6 +238,12 @@
   .cta:hover{background:var(--wine-soft)}
   .menu a:focus-visible,.burger:focus-visible,.tb-plans:focus-visible,.cta:focus-visible,.tb-me:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
 
+  @media (max-width:430px){
+    .tile{gap:12px}
+    .tile-img{width:66px;height:66px}
+    .tile-title{font-size:18px;overflow-wrap:break-word}
+    .tile .price{font-size:19px}
+  }
   @media (max-width:360px){.tb-me span{display:none}}
 
   /* ---------- Computer layout (wide screens only; phones keep the layout above) ---------- */
@@ -426,19 +437,25 @@ const SITE = {
       buyUrl: "https://felixcochet.gumroad.com/l/ifxuyy",
     },
     {
+      title: "The Lock-In: How I Changed My Body in 61 Days",
+      photo: "photos/lock-in.jpg",
+      tilePhoto: "photos/lock-in-small.jpg",       // small square picture for the box
+      photoTall: true,                             // taller picture in the popup
+      photoAlt: "Me before the cut at 187 lb and after it at 169 lb",
+      photoNote: "187 lb on October 19, then 169 lb in December. The light is darker in the second one, and that makes muscle show more.",
+      price: "$29.99",
+      why: "I went from 187 to 169 lb in 61 days, during a full engineering semester. This is what I ate, how I trained, and what I messed up.",
+      inside: ["71 pages, with the plan for all 8 weeks", "My four meals, with portions from 1,600 to 2,650 calories", "Grocery list and Sunday meal prep", "My five workouts, plus a version for 3 or 4 days or no gym", "How to stop without gaining it all back"],
+      note: "This is what worked for me. I'm not a coach or a dietitian, and your results depend on where you start. It's not for you if you're under 18, pregnant or breastfeeding, already light, or if you have or had an eating disorder.",
+      buyUrl: "https://felixcochet.gumroad.com/l/the-lock-in",
+      freeUrl: "https://felixcochet.gumroad.com/l/the-lock-in-free",   // adds the "Get the free version" button
+    },
+    {
       title: "Marathon Plan: 16 Weeks",
       comingSoon: true,
       price: "$15",
       why: "The training I used to get ready for the Montréal marathon.",
       inside: ["16 weeks, 4-6 runs per week", "Pace zones explained simply", "Taper + race-week checklist"],
-      buyUrl: "",
-    },
-    {
-      title: "Body Transformation in 2 Months (Diet + Training)",
-      comingSoon: true,
-      price: "$19",
-      why: "How I eat and train when I want to change my body in two months.",
-      inside: ["8 weeks of training, 3-4 sessions per week", "A simple eating plan you can stick to", "Progress check-in every 2 weeks"],
       buyUrl: "",
     },
     {
@@ -540,7 +557,7 @@ $("products").innerHTML = SITE.products.map((p, i) => p.comingSoon ? `
     </div>
   </article>` : `
   <button type="button" class="tile" data-open="plan" data-plan="${i}" aria-haspopup="dialog">
-    ${p.photo ? `<img class="tile-img" src="${esc(p.photo)}" alt="" loading="lazy">` : ""}
+    ${p.photo ? `<img class="tile-img" src="${esc(p.tilePhoto || p.photo)}" alt="" loading="lazy">` : ""}
     <span class="tile-text">
       <span class="tile-title">${esc(p.title)}</span>
       <span class="tile-more">See what's inside</span>
@@ -561,7 +578,8 @@ const POPUPS = {
   plan(tile) {
     const p = SITE.products[Number(tile.dataset.plan)];
     return `
-      ${p.photo ? `<img class="product-img" src="${esc(p.photo)}" alt="">` : ""}
+      ${p.photo ? `<img class="product-img ${p.photoTall ? "tall" : ""}" src="${esc(p.photo)}" alt="${esc(p.photoAlt || "")}">` : ""}
+      ${p.photoNote ? `<p class="photo-note">${esc(p.photoNote)}</p>` : ""}
       <div class="product-head ${p.photo ? "" : "sheet-plain"}">
         <h3 id="sheet-title">${esc(p.title)}</h3>
         <span class="price">${esc(p.price)}</span>
@@ -572,6 +590,8 @@ const POPUPS = {
         ${p.buyUrl
           ? `<a class="buy" href="${esc(p.buyUrl)}" target="_blank" rel="noopener">Get the PDF</a><p class="buy-note">${esc(SITE.buyNote)}</p>`
           : `<span class="buy soon">Coming soon</span>`}
+        ${p.freeUrl ? `<a class="buy free" href="${esc(p.freeUrl)}" target="_blank" rel="noopener">Get the free version first</a>` : ""}
+        ${p.note ? `<p class="plan-note">${esc(p.note)}</p>` : ""}
       </div>`;
   },
   numbers() {
@@ -656,6 +676,13 @@ function endDrag() {
 }
 sheet.addEventListener("touchend", endDrag);
 sheet.addEventListener("touchcancel", endDrag);
+
+/* Links like felixcochet.com/#shop: go to the section once the page is drawn */
+if (/^#[a-z]+$/.test(location.hash) && $(location.hash.slice(1))) {
+  const goToSection = () => $(location.hash.slice(1)).scrollIntoView({ behavior: "instant" });
+  goToSection();
+  addEventListener("load", goToSection, { once: true });
+}
 
 /* Load the popup photos in the background so they are ready when a popup opens */
 addEventListener("load", () => {
