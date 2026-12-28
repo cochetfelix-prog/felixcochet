@@ -158,6 +158,7 @@
 
   /* Plan popup */
   .sheet{margin:auto;padding:0;border:1.5px solid var(--navy);border-radius:20px;width:calc(100% - 24px);max-width:520px;max-height:calc(100dvh - 24px);overflow:auto;background:#fff;color:var(--navy);overscroll-behavior:contain}
+  .sheet:focus{outline:none}
   .sheet::backdrop{background:rgba(22,33,58,.6)}
   /* Popup motion: it grows in on computers and slides up from the bottom on phones */
   .sheet[open]{animation:pop-in .36s cubic-bezier(.2,.9,.25,1.1)}
@@ -370,7 +371,7 @@
   </footer>
 </main>
 
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+<dialog class="sheet" id="sheet" tabindex="-1" aria-labelledby="sheet-title"></dialog>
 
 <script>
 /* ===========================================================
@@ -438,6 +439,7 @@ const SITE = {
     },
     {
       title: "The Lock-In: How I Changed My Body in 61 Days",
+      link: "lock-in",                             // felixcochet.com/lock-in opens this popup (short address set in vercel.json)
       photo: "photos/lock-in.jpg",
       tilePhoto: "photos/lock-in-small.jpg",       // small square picture for the box
       photoTall: true,                             // taller picture in the popup
@@ -683,6 +685,18 @@ if (/^#[a-z]+$/.test(location.hash) && $(location.hash.slice(1))) {
   goToSection();
   addEventListener("load", goToSection, { once: true });
 }
+
+/* Links like felixcochet.com/#lock-in: open that plan's popup right away */
+function openLinkedPlan() {
+  const i = SITE.products.findIndex(p => p.link && "#" + p.link === location.hash);
+  const tile = i >= 0 && document.querySelector(`.tile[data-plan="${i}"]`);
+  if (!tile || sheet.open) return;
+  tile.scrollIntoView({ block: "center", behavior: "instant" });
+  openSheet(tile);
+  sheet.focus();   // no ring around the close button, since nobody tapped anything yet
+}
+openLinkedPlan();
+addEventListener("hashchange", openLinkedPlan);
 
 /* Load the popup photos in the background so they are ready when a popup opens */
 addEventListener("load", () => {
